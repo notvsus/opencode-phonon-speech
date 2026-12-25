@@ -1,0 +1,7 @@
+id = "phonon-speech"
+name = "Phonon Speech"
+version = "1.1.0"
+contract = "1.15"
+description = "Read the current session's assistant text with local Phonon voices."
+capabilities = ["server-rpc"]
+entry = "gui/init.js"

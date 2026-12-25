@@ -1,0 +1,47 @@
+{
+  "name": "opencode-phonon-speech",
+  "version": "1.1.0",
+  "description": "Local Phonon text-to-speech for OpenCode desktop and terminal replies",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/notvsus/opencode-phonon-speech.git"
+  },
+  "homepage": "https://github.com/notvsus/opencode-phonon-speech#readme",
+  "bugs": {
+    "url": "https://github.com/notvsus/opencode-phonon-speech/issues"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "text-to-speech",
+    "tts",
+    "phonon",
+    "dictation"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./tui": "./tui.tsx",
+    "./rpc": "./rpc.js",
+    "./gui-experimental": "./plugin.toml"
+  },
+  "files": [
+    "index.js",
+    "rpc.js",
+    "tui.tsx",
+    "plugin.toml",
+    "gui",
+    "icons",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@opencode/plugin": "latest"
+  },
+  "peerDependencies": {
+    "@opentui/core": ">=0.5.0",
+    "@opentui/solid": ">=0.5.0",
+    "solid-js": ">=1.9.0"
+  }
+}
