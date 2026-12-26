@@ -1,6 +1,6 @@
 id = "phonon-speech"
 name = "Phonon Speech"
-version = "1.2.0"
+version = "1.2.1"
 contract = "1.15"
 description = "Read the current session's assistant text with local Phonon voices."
 capabilities = ["server-rpc"]

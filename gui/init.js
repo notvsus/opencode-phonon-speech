@@ -107,9 +107,12 @@ module.exports = plugin.defineWindow((ctx) => {
       directory: candidate.directory,
     })
     if (!response || !response.ok || !response.json) throw new Error("Phonon server plugin is unavailable")
-    const body = response.json.output !== undefined ? response.json : response.json.data
-    if (!body || !body.output) throw new Error("Unexpected Phonon server response")
-    return body.output
+    const body = response.json
+    const output = body.output ?? body.data?.output ?? body.data ?? body
+    if (!output || typeof output.enabled !== "boolean" || typeof output.voice !== "string") {
+      throw new Error("Unexpected Phonon server response")
+    }
+    return output
   }
 
   function load(candidate) {
