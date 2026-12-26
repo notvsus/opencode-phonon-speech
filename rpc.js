@@ -50,6 +50,27 @@ export const Phonon = Rpc.define({
       },
       output: state,
     },
+    watch: {
+      input: {
+        type: "object",
+        properties: {
+          clientID: { type: "string", maxLength: 256 },
+          sessionID: { type: "string", maxLength: 256 },
+        },
+        required: ["clientID", "sessionID"],
+        additionalProperties: false,
+      },
+      output: state,
+    },
+    unwatch: {
+      input: {
+        type: "object",
+        properties: { clientID: { type: "string", maxLength: 256 } },
+        required: ["clientID"],
+        additionalProperties: false,
+      },
+      output: state,
+    },
     preview: { input: empty, output: state },
     stop: { input: empty, output: state },
   },

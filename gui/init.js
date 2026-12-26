@@ -59,6 +59,7 @@ module.exports = plugin.defineWindow((ctx) => {
   let changing = false
   let disposed = false
   let reportedError = ""
+  const clientID = "window-" + Date.now() + "-" + Math.random().toString(36).slice(2)
 
   function matches(left, right) {
     return left != null && right != null && left.sessionId === right.sessionId &&
@@ -118,6 +119,7 @@ module.exports = plugin.defineWindow((ctx) => {
     if (!candidate || !Server.IsLocal()) return
     task.spawn(async () => {
       try {
+        await call(candidate, "watch", { clientID, sessionID: candidate.sessionId })
         const output = await call(candidate, "get", {})
         if (attempt === request && isCurrent(candidate)) update(output)
       } catch (_) {
@@ -136,6 +138,7 @@ module.exports = plugin.defineWindow((ctx) => {
     target = next
     changing = false
     if (previous && wasSpeaking) task.spawn(() => call(previous, "stop", {}).catch(() => {}))
+    if (previous && !next) task.spawn(() => call(previous, "unwatch", { clientID }).catch(() => {}))
     load(next)
   }
 
@@ -183,7 +186,10 @@ module.exports = plugin.defineWindow((ctx) => {
   if (Server.Connected) Server.Connected.Connect((connected) => {
     if (connected && target) load(target)
   })
-  ctx.Disposing.Connect(() => { disposed = true })
+  ctx.Disposing.Connect(() => {
+    disposed = true
+    if (target) task.spawn(() => call(target, "unwatch", { clientID }).catch(() => {}))
+  })
   attach(Sessions.Routed())
 
   Server.OnEvent("rpc.phonon.state").Connect((event) => {

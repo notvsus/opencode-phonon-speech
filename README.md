@@ -60,7 +60,7 @@ Speech is visible only for the current session on the local server.
 - `/speech-stop`: stop current playback
 - Click the speaker in the prompt footer to toggle speech
 
-Speech starts off by default.
+Speech starts on by default for new installations. Your on/off choice persists across restarts. The server watches the visible session and automatically restores that watch after a server reconnect.
 
 ## Configuration
 

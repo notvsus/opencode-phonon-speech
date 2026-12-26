@@ -34,7 +34,7 @@ export default Plugin.define({
   async setup(ctx) {
     const saved = await ctx.storage.get("settings")
     const settings = {
-      enabled: typeof saved?.enabled === "boolean" ? saved.enabled : false,
+      enabled: typeof saved?.enabled === "boolean" ? saved.enabled : true,
       voice: typeof saved?.voice === "string" ? saved.voice : "Miles",
     }
     const ptts = typeof ctx.options.ptts === "string" ? ctx.options.ptts : "ptts"
@@ -50,6 +50,8 @@ export default Plugin.define({
     let queue = Promise.resolve()
     let registration
     const seen = new Set()
+    const watchers = new Map()
+    const controller = new AbortController()
 
     const snapshot = () => ({ ...settings, speaking: pending > 0, queued: pending, error: lastError })
     const emit = async () => {
@@ -112,6 +114,15 @@ export default Plugin.define({
       })
     }
 
+    const enqueue = (input) => {
+      if (!settings.enabled) return
+      const key = JSON.stringify([input.sessionID, input.messageID, input.ordinal])
+      if (seen.has(key)) return
+      seen.add(key)
+      if (seen.size > 2048) seen.delete(seen.values().next().value)
+      speak(input.text)
+    }
+
     registration = await ctx.rpc.register(Phonon, {
       get: async () => snapshot(),
       setEnabled: async (input) => {
@@ -133,12 +144,15 @@ export default Plugin.define({
         return snapshot()
       },
       enqueue: async (input) => {
-        if (!settings.enabled) return snapshot()
-        const key = JSON.stringify([input.sessionID, input.messageID, input.ordinal])
-        if (seen.has(key)) return snapshot()
-        seen.add(key)
-        if (seen.size > 2048) seen.delete(seen.values().next().value)
-        speak(input.text)
+        enqueue(input)
+        return snapshot()
+      },
+      watch: async (input) => {
+        watchers.set(input.clientID, input.sessionID)
+        return snapshot()
+      },
+      unwatch: async (input) => {
+        watchers.delete(input.clientID)
         return snapshot()
       },
       preview: async () => {
@@ -152,7 +166,30 @@ export default Plugin.define({
       },
     })
 
+    void (async () => {
+      try {
+        for await (const event of ctx.event.subscribe({
+          signal: controller.signal,
+          types: ["session.text.ended"],
+        })) {
+          const part = event.data
+          if (!settings.enabled || !new Set(watchers.values()).has(part?.sessionID)) continue
+          if (typeof part.text !== "string" || typeof part.assistantMessageID !== "string" ||
+            !Number.isInteger(part.ordinal)) continue
+          enqueue({
+            sessionID: part.sessionID,
+            messageID: part.assistantMessageID,
+            ordinal: part.ordinal,
+            text: part.text,
+          })
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) console.error("phonon-speech: event stream:", error.message)
+      }
+    })()
+
     return () => {
+      controller.abort()
       stop()
     }
   },

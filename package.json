@@ -1,6 +1,6 @@
 {
   "name": "opencode-phonon-speech",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Local Phonon text-to-speech for OpenCode desktop and terminal replies",
   "license": "MIT",
   "type": "module",
